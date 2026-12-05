@@ -1,0 +1,37 @@
+[
+  {
+    "id": "proj-001",
+    "name": "Website Redesign",
+    "todoList": [
+      {
+        "id": "todo-101",
+        "title": "Design Landing Page",
+        "description": "Create wireframes and mockups for the homepage",
+        "isFinished": false,
+        "taskList": [
+          {
+            "id": "task-1001",
+            "description": "Sketch mobile layout",
+            "isFinished": true
+          },
+          {
+            "id": "task-1002",
+            "description": "Choose color palette",
+            "isFinished": false
+          }
+        ]
+      },
+      {
+        "title": "Setup Deployment",
+        "taskList": [
+          {
+            "description": "Configure CI/CD pipeline"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Personal Errands"
+  }
+]

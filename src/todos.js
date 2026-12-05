@@ -1,0 +1,115 @@
+import { nanoid } from "nanoid";
+
+class Project {
+  constructor({ id, name, todoList }) {
+    this.id = id ?? nanoid();
+    this.name = name;
+    this.todoList = [];
+    if (todoList) this.addTodo(...todoList);
+  }
+
+  findTodoListById(id) {
+    return this.todoList.find((todoList) => todoList.id === id);
+  }
+
+  removeTodoListById(id) {
+    this.todoList = this.todoList.filter((todo) => todo.id !== id);
+  }
+
+  addTodo(...todos) {
+    todos.forEach((todo) => {
+      if (todo instanceof Todo) this.todoList.push(todo);
+      else this.todoList.push(new Todo(todo));
+    });
+  }
+}
+
+class Todo {
+  constructor({ id, title, description, taskList, isFinished }) {
+    this.id = id ?? nanoid();
+    this.title = title;
+    this.description = description ?? null;
+    this.taskList = [];
+    this.isFinished = isFinished ?? false;
+    if (taskList) this.addTask(...taskList);
+  }
+
+  addTask(...tasks) {
+    tasks.forEach((task) => {
+      if (task instanceof Task) this.taskList.push(task);
+      else this.taskList.push(new Task(task));
+    });
+  }
+
+  editDescription(newDescription) {
+    this.description = newDescription;
+  }
+
+  findTaskById(id) {
+    return this.taskList.find((task) => task.id === id);
+  }
+
+  removeTaskById(id) {
+    this.taskList = this.taskList.filter((task) => task.id !== id);
+  }
+}
+
+class Task {
+  constructor({ id, description, isFinished }) {
+    this.id = id ?? nanoid();
+    this.description = description;
+    this.isFinished = isFinished ?? false;
+  }
+
+  editDescription(newDescription) {
+    this.description = newDescription;
+  }
+}
+
+class Storage {
+  static #STORAGE_KEY = "storage";
+  static projectList = [];
+
+  static addProject(...projects) {
+    projects.forEach((project) => {
+      if (project instanceof Project) this.projectList.push(project);
+      else this.projectList.push(new Project(project));
+    });
+  }
+
+  static findProjectById(id) {
+    return this.projectList.find((project) => project.id === id);
+  }
+
+  static removeProjectById(id) {
+    this.projectList = this.projectList.filter((project) => project.id !== id);
+  }
+
+  static loadFromJSON(json) {
+    const projectList = JSON.parse(json);
+    projectList.forEach((project) =>
+      this.projectList.push(new Project(project)),
+    );
+  }
+
+  static loadFromArray(array) {
+    array.forEach((project) => this.projectList.push(new Project(project)));
+  }
+
+  static saveToLocalStorage() {
+    const jsonFormat = JSON.stringify(this.projectList);
+    localStorage.setItem(this.#STORAGE_KEY, jsonFormat);
+  }
+
+  static loadFromLocalStorage() {
+    try {
+      const raw = localStorage.getItem(this.#STORAGE_KEY);
+      if (!raw) return;
+      this.loadFromJSON(raw);
+    } catch (error) {
+      console.error("Failed to load from local storage", error.message);
+    }
+  }
+}
+
+export { Storage };
