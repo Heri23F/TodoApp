@@ -92,12 +92,14 @@ function renderTask(task) {
   return taskContainer;
 }
 
-function renderTodo(todo) {
+function renderFullTodo(todo) {
   const checkBox = createElement({
     tags: "input",
     option: {
       type: "checkbox",
       id: `todo-${todo.id}`,
+      boolean: { checked: todo.isFinished },
+      dataset: { id: todo.id },
     },
   });
 
@@ -140,4 +142,58 @@ function renderTodo(todo) {
   return todoContainer;
 }
 
-export { renderTodo };
+function renderMinimizeTodo(todo) {
+  const checkBox = createElement({
+    tags: "input",
+    option: {
+      type: "checkbox",
+      id: `todo-${todo.id}`,
+      boolean: { checked: todo.isFinished },
+      dataset: { id: todo.id },
+    },
+  });
+
+  const label = createElement({
+    tags: "label",
+    option: {
+      for: `todo-${todo.id}`,
+      textContent: todo.description,
+    },
+  });
+
+  const container = createElement({
+    tags: "li",
+    option: {
+      className: "minimize-todo-container",
+    },
+    children: [checkBox, label],
+  });
+
+  return container;
+}
+
+function renderProject(project) {
+  const name = createElement({
+    tags: "h1",
+    option: {
+      className: "project-name",
+      textContent: project.name,
+    },
+  });
+
+  const todoList = createElement({
+    tags: "ul",
+    option: { className: "todo-list" },
+    children: project.todoList.map((todo) => renderMinimizeTodo(todo)),
+  });
+
+  const container = createElement({
+    tags: "div",
+    option: { className: "project-container" },
+    children: [name, todoList],
+  });
+
+  return container;
+}
+
+export { renderProject };

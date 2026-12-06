@@ -1,16 +1,12 @@
 import "./styles.css";
-import { Storage, Todo } from "./todos.js";
-import { renderTodo } from "./ui.js";
+import { Storage } from "./todos.js";
+import { renderProject } from "./ui.js";
+import test from "./test.json";
 
-const todoObject = new Todo({
-  title: "Setup Deployment",
-  taskList: [
-    {
-      description: "Configure CI/CD pipeline",
-    },
-  ],
-});
+Storage.loadFromArray(test);
 
-const todoDOM = renderTodo(todoObject);
-console.log(todoDOM);
-document.querySelector("body").append(todoDOM);
+const savedProjectDom = Storage.projectList.map((project) =>
+  renderProject(project),
+);
+
+document.querySelector("body").append(...savedProjectDom);
