@@ -1,4 +1,5 @@
 import { nanoid } from "nanoid";
+import { addDays } from "date-fns";
 
 class Project {
   constructor({ id, name, todoList }) {
@@ -25,10 +26,11 @@ class Project {
 }
 
 class Todo {
-  constructor({ id, title, description, taskList, isFinished }) {
+  constructor({ id, title, description, dueDate, taskList, isFinished }) {
     this.id = id ?? nanoid();
     this.title = title;
     this.description = description ?? null;
+    this.dueDate = dueDate ? new Date(dueDate) : addDays(new Date(), 1);
     this.taskList = [];
     this.isFinished = isFinished ?? false;
     if (taskList) this.addTask(...taskList);
@@ -43,6 +45,10 @@ class Todo {
 
   editDescription(newDescription) {
     this.description = newDescription;
+  }
+
+  changeStatus() {
+    this.isFinished = !this.isFinished;
   }
 
   findTaskById(id) {
@@ -63,6 +69,10 @@ class Task {
 
   editDescription(newDescription) {
     this.description = newDescription;
+  }
+
+  changeStatus() {
+    this.isFinished = !this.isFinished;
   }
 }
 
@@ -112,4 +122,4 @@ class Storage {
   }
 }
 
-export { Storage };
+export { Storage, Todo };
