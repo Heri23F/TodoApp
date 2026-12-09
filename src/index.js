@@ -3,34 +3,43 @@ import { Storage } from "./todos.js";
 import test from "./test.json";
 import { leftPanel, mainPanel } from "./ui.js";
 
-Storage.loadFromLocalStorage()
+function main() {
+  Storage.loadFromLocalStorage();
 
-const mainDisplay = mainPanel({
-  onClickCheckBox: (todoId, projecId) => {
-    Storage.findProjectById(projecId).findTodoById(todoId).changeStatus();
-    Storage.saveToLocalStorage();
-    console.log(Storage.findProjectById(projecId).findTodoById(todoId));
-  },
-  onClickLabel: (todoId, projecId) => {
-    console.log(Storage.findProjectById(projecId).findTodoById(todoId));
-  },
-});
+  const state = {
+    currentProject: null,
+    currentTodo: null,
+  };
 
-const sideBar = leftPanel({
-  onSelectGroup: (groupName) => {
-    if (groupName !== "inbox") {
-      const group = Storage.groupTodoBy(groupName);
-      mainDisplay.renderProject(group);
-      return;
-    }
-    const inbox = Storage.findProjectById("inbox");
-    mainDisplay.renderProject(inbox);
-  },
-  onSelectProject: (id) => {
-    const project = Storage.findProjectById(id);
-    mainDisplay.renderProject(project);
-  },
-});
+  const sideBar = leftPanel({
+    onSelectGroup: (groupName) => {
+      if (groupName === "today" || groupName === "upcoming") {
+        state.currentProject = Storage.groupTodoBy(groupName);
+        mainDisplay.renderProject(state.currentProject);
+        return
+      }
 
-sideBar.rendePanel();
-sideBar.renderList(Storage.projectList);
+      state.currentProject = Storage.findProjectById("inbox");
+      mainDisplay.renderProject(state.currentProject);
+    },
+    onSelectProject: (id) => {
+      state.currentProject = Storage.findProjectById(id);
+      mainDisplay.renderProject(state.currentProject);
+    },
+  });
+
+  const mainDisplay = mainPanel({
+    onClickCheckBox: (id) => {
+      state.currentProject.findTodoById(id).changeStatus();
+      Storage.saveToLocalStorage();
+    },
+    onClickLabel: (id) => {
+      console.log(state.currentProject.findTodoById(id));
+    },
+  });
+
+  sideBar.rendePanel();
+  sideBar.renderList(Storage.projectList);
+}
+
+main();

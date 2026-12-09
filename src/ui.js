@@ -158,9 +158,9 @@ function leftPanel({ onSelectGroup, onSelectProject }) {
   return { rendePanel, renderList };
 }
 
-// right panel moudul
+// main panel moudul
 
-function createTodoListItem({ title, id, isFinished, projectId }) {
+function createTodoListItem({ title, id, isFinished }) {
   const checkBox = createElement({
     tags: "input",
     option: {
@@ -177,7 +177,7 @@ function createTodoListItem({ title, id, isFinished, projectId }) {
 
   return createElement({
     tags: "li",
-    option: { dataset: { id, projectId } },
+    option: { dataset: { id } },
     children: [checkBox, label],
   });
 }
@@ -198,16 +198,18 @@ function mainPanel({ onClickCheckBox, onClickLabel }) {
     todoList.addEventListener("click", (event) => {
       const checkBox = event.target.closest("input");
       const label = event.target.closest("label");
-      const li = event.target.closest("li");
+      if(!checkBox && !label) return
+
+      const id = event.target.closest("li").dataset.id;
 
       if (checkBox) {
-        onClickCheckBox(li.dataset.id, li.dataset.projectId);
+        onClickCheckBox(id);
         return;
       }
 
       if (label) {
         event.preventDefault();
-        onClickLabel(li.dataset.id, li.dataset.projectId);
+        onClickLabel(id);
         return;
       }
     });

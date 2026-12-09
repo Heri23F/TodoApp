@@ -20,24 +20,14 @@ class Project {
   addTodo(...todos) {
     todos.forEach((todo) => {
       const todoInstance = todo instanceof Todo ? todo : new Todo(todo);
-      todoInstance.projectId ??= this.id;
       this.todoList.push(todoInstance);
     });
   }
 }
 
 class Todo {
-  constructor({
-    id,
-    projectId,
-    title,
-    description,
-    dueDate,
-    taskList,
-    isFinished,
-  }) {
+  constructor({ id, title, description, dueDate, taskList, isFinished }) {
     this.id = id ?? nanoid();
-    this.projectId = projectId ?? null;
     this.title = title;
     this.description = description ?? null;
     this.dueDate = dueDate ? new Date(dueDate) : addDays(new Date(), 1);
@@ -107,7 +97,6 @@ class Storage {
 
   static groupTodoBy(groupName) {
     const allTodo = this.projectList.flatMap((project) => project.todoList);
-    console.log(allTodo.filter((todo) => isToday(todo.dueDate)));
 
     if (groupName === "today") {
       return new Project({
@@ -122,6 +111,8 @@ class Storage {
         todoList: allTodo.filter((todo) => isThisWeek(todo.dueDate)),
       });
     }
+
+    return new Project({ name: groupName, todoList: [] });
   }
 
   static loadFromJSON(json) {
