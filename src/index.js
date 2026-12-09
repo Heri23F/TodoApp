@@ -1,12 +1,10 @@
 import "./styles.css";
 import { Storage } from "./todos.js";
-import { renderProject } from "./ui.js";
 import test from "./test.json";
+import { leftPanel } from "./ui.js";
 
-Storage.loadFromArray(test);
+Storage.loadFromLocalStorage()
 
-const savedProjectDom = Storage.projectList.map((project) =>
-  renderProject(project),
-);
-
-document.querySelector("body").append(...savedProjectDom);
+const uiLeftPanel = leftPanel()
+uiLeftPanel.rendePanel()
+uiLeftPanel.renderList(Storage.projectList)

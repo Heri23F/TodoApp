@@ -14,7 +14,7 @@ function createElement({ tags, option = {}, children = [] }) {
 
   if (id) element.id = id;
   if (className) element.className = className;
-  if (textContent) element.textContent = textContent;
+  if (textContent !== (undefined || null)) element.textContent = textContent;
 
   Object.entries(dataset).forEach(([name, value]) => {
     if (value) element.dataset[name] = value;
@@ -40,160 +40,100 @@ function createElement({ tags, option = {}, children = [] }) {
   return element;
 }
 
-function renderTask(task) {
-  const checkBox = createElement({
-    tags: "input",
-    option: {
-      type: "checkbox",
-      id: `task-${task.id}`,
-      dataset: { id: task.id },
-      boolean: { checked: task.isFinished },
+const panelContainer = {
+  left: "left-panel",
+  main: "main-panel",
+  right: "right-panel",
+};
+
+function leftPanel() {
+  const taskGroupButton = [
+    {
+      className: "upcoming task-group",
+      textContent: "Upcoming",
+      dataset: { groupName: "upcoming" },
     },
-  });
-
-  const label = createElement({
-    tags: "label",
-    option: {
-      for: `task-${task.id}`,
-      textContent: task.description,
+    {
+      className: "today task-group",
+      textContent: "Today",
+      dataset: { groupName: "today" },
     },
-  });
-
-  const editButton = createElement({
-    tags: "button",
-    option: {
-      className: "edit-button",
-      textContent: "edit",
+    {
+      className: "completed task-group",
+      textContent: "Complete",
+      dataset: { groupName: "complete" },
     },
+  ].map((option) =>
+    createElement({
+      tags: "li",
+      children: [{ tags: "button", option: option }],
+    }),
+  );
+
+  const taskGroupList = createElement({
+    tags: "ul",
+    option: { className: "taskGroupList" },
+    children: taskGroupButton,
   });
 
-  const deleteButton = createElement({
-    tags: "button",
-    option: {
-      className: "delete-button",
-      textContent: "delete",
-    },
-  });
-
-  const buttonContainer = createElement({
-    tags: "div",
-    option: {
-      className: "button-container",
-    },
-    children: [editButton, deleteButton],
-  });
-
-  const taskContainer = createElement({
-    tags: "div",
-    option: { className: "task-container" },
-    children: [checkBox, label, buttonContainer],
-  });
-
-  return taskContainer;
-}
-
-function renderFullTodo(todo) {
-  const checkBox = createElement({
-    tags: "input",
-    option: {
-      type: "checkbox",
-      id: `todo-${todo.id}`,
-      boolean: { checked: todo.isFinished },
-      dataset: { id: todo.id },
-    },
-  });
-
-  const title = createElement({
-    tags: "h2",
-    option: {
-      className: "todo-title",
-      textContent: todo.title,
-    },
-  });
-
-  const description = createElement({
-    tags: "p",
-    option: {
-      className: "todo-description",
-      textContent: todo.description ?? "",
-    },
-  });
-
-  const dueDate = createElement({
+  const taskGroupName = createElement({
     tags: "span",
-    option: {
-      className: "duedate",
-      textContent: format(todo.dueDate, "dd-MM-yyyy"),
-    },
+    option: { className: "group-name", textContent: "Task" },
   });
 
-  const taskList = createElement({
-    tags: "ul",
-    option: { className: "todo-tasklist" },
-    children: todo.taskList.map((task) => renderTask(task)),
-  });
-
-  const todoContainer = createElement({
+  const taskGroupContainer = createElement({
     tags: "div",
-    option: { className: "todo-container" },
-    children: [checkBox, title, description, dueDate, taskList],
+    option: { className: "task-group-container" },
+    children: [taskGroupName, taskGroupList],
   });
 
-  return todoContainer;
-}
-
-function renderMinimizeTodo(todo) {
-  const checkBox = createElement({
-    tags: "input",
-    option: {
-      type: "checkbox",
-      id: `todo-${todo.id}`,
-      boolean: { checked: todo.isFinished },
-      dataset: { id: todo.id },
-    },
-  });
-
-  const label = createElement({
-    tags: "label",
-    option: {
-      for: `todo-${todo.id}`,
-      textContent: todo.description,
-    },
-  });
-
-  const container = createElement({
-    tags: "li",
-    option: {
-      className: "minimize-todo-container",
-    },
-    children: [checkBox, label],
-  });
-
-  return container;
-}
-
-function renderProject(project) {
-  const name = createElement({
-    tags: "h1",
-    option: {
-      className: "project-name",
-      textContent: project.name,
-    },
-  });
-
-  const todoList = createElement({
+  const projectList = createElement({
     tags: "ul",
-    option: { className: "todo-list" },
-    children: project.todoList.map((todo) => renderMinimizeTodo(todo)),
+    option: { className: "project-list" },
   });
 
-  const container = createElement({
+  const projectListName = createElement({
+    tags: "span",
+    option: { className: "group-name", textContent: "Project" },
+  });
+
+  const projectListContainer = createElement({
     tags: "div",
-    option: { className: "project-container" },
-    children: [name, todoList],
+    option: { className: "project-list-container" },
+    children: [projectListName, projectList],
   });
 
-  return container;
+  function renderList(list = []) {
+    projectList.textContent = "";
+
+    const listItem = list.map((item) =>
+      createElement({
+        tags: "li",
+        children: [
+          {
+            tags: "button",
+            option: {
+              className: "project-list-item",
+              textContent: item.name,
+              dataset: { id: item.id },
+            },
+          },
+        ],
+      }),
+    );
+
+    projectList.append(...listItem);
+  }
+
+  function rendePanel() {
+    const leftPanelContainer = document.querySelector(
+      `.${panelContainer.left}`,
+    );
+
+    leftPanelContainer.append(taskGroupContainer, projectListContainer);
+  }
+
+  return { rendePanel, renderList };
 }
 
-export { renderProject };
+export { leftPanel };
