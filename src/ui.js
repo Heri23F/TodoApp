@@ -60,9 +60,9 @@ const TASK_GROUP = [
     dataset: { groupName: "today" },
   },
   {
-    className: "completed task-group",
-    textContent: "Complete",
-    dataset: { groupName: "complete" },
+    className: "inbox task-group",
+    textContent: "inbox",
+    dataset: { groupName: "inbox" },
   },
 ];
 
