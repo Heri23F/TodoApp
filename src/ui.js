@@ -48,6 +48,8 @@ const PANEL_CONTAINER = {
   right: "right-panel",
 };
 
+// Left Panel module, helper and static variable
+
 const TASK_GROUP = [
   {
     className: "upcoming task-group",
@@ -61,7 +63,7 @@ const TASK_GROUP = [
   },
   {
     className: "inbox task-group",
-    textContent: "inbox",
+    textContent: "Inbox",
     dataset: { groupName: "inbox" },
   },
 ];
@@ -132,13 +134,15 @@ function leftPanel({ onSelectGroup, onSelectProject }) {
   function renderList(list = []) {
     projectList.textContent = "";
 
-    const listItem = list.map((item) =>
-      createListButton({
-        className: "project-list-item",
-        textContent: item.name,
-        dataset: { id: item.id },
-      }),
-    );
+    const listItem = list
+      .filter((item) => item.id !== "inbox")
+      .map((item) =>
+        createListButton({
+          className: "project-list-item",
+          textContent: item.name,
+          dataset: { id: item.id },
+        }),
+      );
 
     projectList.append(...listItem);
   }
@@ -154,4 +158,68 @@ function leftPanel({ onSelectGroup, onSelectProject }) {
   return { rendePanel, renderList };
 }
 
-export { leftPanel };
+// right panel moudul
+
+function createTodoListItem({ title, id, isFinished, projectId }) {
+  const checkBox = createElement({
+    tags: "input",
+    option: {
+      type: "checkbox",
+      id: `cb-${id}`,
+      boolean: { checked: isFinished },
+    },
+  });
+
+  const label = createElement({
+    tags: "label",
+    option: { for: `cb-${id}`, textContent: title },
+  });
+
+  return createElement({
+    tags: "li",
+    option: { dataset: { id, projectId } },
+    children: [checkBox, label],
+  });
+}
+
+function mainPanel({ onClickCheckBox, onClickLabel }) {
+  function renderProject(project) {
+    const name = createElement({
+      tags: "h2",
+      option: { className: "project-name", textContent: project.name },
+    });
+
+    const todoList = createElement({
+      tags: "ul",
+      option: { className: "todo-list" },
+      children: project.todoList.map((todo) => createTodoListItem(todo)),
+    });
+
+    todoList.addEventListener("click", (event) => {
+      const checkBox = event.target.closest("input");
+      const label = event.target.closest("label");
+      const li = event.target.closest("li");
+
+      if (checkBox) {
+        onClickCheckBox(li.dataset.id, li.dataset.projectId);
+        return;
+      }
+
+      if (label) {
+        event.preventDefault();
+        onClickLabel(li.dataset.id, li.dataset.projectId);
+        return;
+      }
+    });
+
+    const mainPanelContainer = document.querySelector(
+      `.${PANEL_CONTAINER.main}`,
+    );
+    mainPanelContainer.textContent = "";
+    mainPanelContainer.append(name, todoList);
+  }
+
+  return { renderProject };
+}
+
+export { leftPanel, mainPanel };

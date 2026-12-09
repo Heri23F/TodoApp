@@ -1,5 +1,5 @@
 import { nanoid } from "nanoid";
-import { addDays } from "date-fns";
+import { addDays, isToday, isThisWeek } from "date-fns";
 
 class Project {
   constructor({ id, name, todoList }) {
@@ -9,25 +9,35 @@ class Project {
     if (todoList) this.addTodo(...todoList);
   }
 
-  findTodoListById(id) {
+  findTodoById(id) {
     return this.todoList.find((todoList) => todoList.id === id);
   }
 
-  removeTodoListById(id) {
+  removeTodoById(id) {
     this.todoList = this.todoList.filter((todo) => todo.id !== id);
   }
 
   addTodo(...todos) {
     todos.forEach((todo) => {
-      if (todo instanceof Todo) this.todoList.push(todo);
-      else this.todoList.push(new Todo(todo));
+      const todoInstance = todo instanceof Todo ? todo : new Todo(todo);
+      todoInstance.projectId ??= this.id;
+      this.todoList.push(todoInstance);
     });
   }
 }
 
 class Todo {
-  constructor({ id, title, description, dueDate, taskList, isFinished }) {
+  constructor({
+    id,
+    projectId,
+    title,
+    description,
+    dueDate,
+    taskList,
+    isFinished,
+  }) {
     this.id = id ?? nanoid();
+    this.projectId = projectId ?? null;
     this.title = title;
     this.description = description ?? null;
     this.dueDate = dueDate ? new Date(dueDate) : addDays(new Date(), 1);
@@ -95,11 +105,28 @@ class Storage {
     this.projectList = this.projectList.filter((project) => project.id !== id);
   }
 
+  static groupTodoBy(groupName) {
+    const allTodo = this.projectList.flatMap((project) => project.todoList);
+    console.log(allTodo.filter((todo) => isToday(todo.dueDate)));
+
+    if (groupName === "today") {
+      return new Project({
+        name: "Today",
+        todoList: allTodo.filter((todo) => isToday(todo.dueDate)),
+      });
+    }
+
+    if (groupName === "upcoming") {
+      return new Project({
+        name: "Upcoming",
+        todoList: allTodo.filter((todo) => isThisWeek(todo.dueDate)),
+      });
+    }
+  }
+
   static loadFromJSON(json) {
     const projectList = JSON.parse(json);
-    projectList.forEach((project) =>
-      this.projectList.push(new Project(project)),
-    );
+    this.projectList = projectList.map((project) => new Project(project));
   }
 
   static loadFromArray(array) {

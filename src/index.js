@@ -1,15 +1,36 @@
 import "./styles.css";
 import { Storage } from "./todos.js";
 import test from "./test.json";
-import { leftPanel } from "./ui.js";
+import { leftPanel, mainPanel } from "./ui.js";
 
-Storage.loadFromLocalStorage();
+Storage.loadFromLocalStorage()
 
-const sideBar = leftPanel({
-  onSelectGroup: (groupName) => console.log(groupName),
-  onSelectProject: (id) => console.log(id),
+const mainDisplay = mainPanel({
+  onClickCheckBox: (todoId, projecId) => {
+    Storage.findProjectById(projecId).findTodoById(todoId).changeStatus();
+    Storage.saveToLocalStorage();
+    console.log(Storage.findProjectById(projecId).findTodoById(todoId));
+  },
+  onClickLabel: (todoId, projecId) => {
+    console.log(Storage.findProjectById(projecId).findTodoById(todoId));
+  },
 });
 
-sideBar.rendePanel()
-sideBar.renderList(Storage.projectList)
+const sideBar = leftPanel({
+  onSelectGroup: (groupName) => {
+    if (groupName !== "inbox") {
+      const group = Storage.groupTodoBy(groupName);
+      mainDisplay.renderProject(group);
+      return;
+    }
+    const inbox = Storage.findProjectById("inbox");
+    mainDisplay.renderProject(inbox);
+  },
+  onSelectProject: (id) => {
+    const project = Storage.findProjectById(id);
+    mainDisplay.renderProject(project);
+  },
+});
 
+sideBar.rendePanel();
+sideBar.renderList(Storage.projectList);

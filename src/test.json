@@ -1,5 +1,27 @@
 [
   {
+    "id": "inbox",
+    "name": "Inbox",
+    "todoList": [
+      {
+        "id": "todo-001",
+        "title": "Buy groceries",
+        "description": "Milk, eggs, coffee beans, and fruit",
+        "dueDate": "2026-12-09T10:00:00.000Z",
+        "isFinished": false,
+        "taskList": []
+      },
+      {
+        "id": "todo-002",
+        "title": "Reply to client email",
+        "description": null,
+        "dueDate": "2026-12-12T09:00:00.000Z",
+        "isFinished": false,
+        "taskList": []
+      }
+    ]
+  },
+  {
     "id": "proj-001",
     "name": "Website Redesign",
     "todoList": [
@@ -7,6 +29,7 @@
         "id": "todo-101",
         "title": "Design Landing Page",
         "description": "Create wireframes and mockups for the homepage",
+        "dueDate": "2026-12-09T14:00:00.000Z",
         "isFinished": false,
         "taskList": [
           {
@@ -23,6 +46,7 @@
       },
       {
         "title": "Setup Deployment",
+        "dueDate": "2026-12-15T12:00:00.000Z",
         "taskList": [
           {
             "description": "Configure CI/CD pipeline"
@@ -32,6 +56,13 @@
     ]
   },
   {
-    "name": "Personal Errands"
+    "name": "Personal Errands",
+    "todoList": [
+      {
+        "title": "Pay internet bill",
+        "dueDate": "2026-12-09T18:00:00.000Z",
+        "isFinished": false
+      }
+    ]
   }
 ]
