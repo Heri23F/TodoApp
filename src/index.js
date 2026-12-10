@@ -1,7 +1,7 @@
 import "./styles.css";
 import { Storage } from "./todos.js";
 import test from "./test.json";
-import { leftPanel, mainPanel } from "./ui.js";
+import { leftPanel, mainPanel, rightPanel } from "./ui.js";
 
 function main() {
   Storage.loadFromLocalStorage();
@@ -13,16 +13,16 @@ function main() {
 
   const sideBar = leftPanel({
     onSelectGroup: (groupName) => {
-      if (groupName === "today" || groupName === "upcoming") {
-        state.currentProject = Storage.groupTodoBy(groupName);
-        mainDisplay.renderProject(state.currentProject);
-        return
-      }
+      if (state.currentProject?.id !== groupName) rightBar.refresh();
+      state.currentProject =
+        groupName === "today" || groupName === "upcoming"
+          ? Storage.groupTodoBy(groupName)
+          : Storage.findProjectById("inbox");
 
-      state.currentProject = Storage.findProjectById("inbox");
       mainDisplay.renderProject(state.currentProject);
     },
     onSelectProject: (id) => {
+      if (state.currentProject?.id !== id) rightBar.refresh();
       state.currentProject = Storage.findProjectById(id);
       mainDisplay.renderProject(state.currentProject);
     },
@@ -34,9 +34,12 @@ function main() {
       Storage.saveToLocalStorage();
     },
     onClickLabel: (id) => {
-      console.log(state.currentProject.findTodoById(id));
+      const project = state.currentProject.findTodoById(id);
+      rightBar.renderTodo(project);
     },
   });
+
+  const rightBar = rightPanel();
 
   sideBar.rendePanel();
   sideBar.renderList(Storage.projectList);

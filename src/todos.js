@@ -91,6 +91,12 @@ class Storage {
     return this.projectList.find((project) => project.id === id);
   }
 
+  static findProjectByToId(id) {
+    return this.projectList.find((project) =>
+      project.todoList.some((todo) => todo.id === id),
+    );
+  }
+
   static removeProjectById(id) {
     this.projectList = this.projectList.filter((project) => project.id !== id);
   }
@@ -100,6 +106,7 @@ class Storage {
 
     if (groupName === "today") {
       return new Project({
+        id: "today",
         name: "Today",
         todoList: allTodo.filter((todo) => isToday(todo.dueDate)),
       });
@@ -107,6 +114,7 @@ class Storage {
 
     if (groupName === "upcoming") {
       return new Project({
+        id: "upcoming",
         name: "Upcoming",
         todoList: allTodo.filter((todo) => isThisWeek(todo.dueDate)),
       });

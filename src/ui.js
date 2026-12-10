@@ -198,7 +198,7 @@ function mainPanel({ onClickCheckBox, onClickLabel }) {
     todoList.addEventListener("click", (event) => {
       const checkBox = event.target.closest("input");
       const label = event.target.closest("label");
-      if(!checkBox && !label) return
+      if (!checkBox && !label) return;
 
       const id = event.target.closest("li").dataset.id;
 
@@ -224,4 +224,85 @@ function mainPanel({ onClickCheckBox, onClickLabel }) {
   return { renderProject };
 }
 
-export { leftPanel, mainPanel };
+// right panel
+
+function createTask(task) {
+  const taskId = `tsk-${task.id}`;
+  const checkBox = createElement({
+    tags: "input",
+    option: {
+      type: "checkbox",
+      id: taskId,
+      boolean: { checked: task.isFinished },
+    },
+  });
+
+  const description = createElement({
+    tags: "label",
+    option: { for: taskId, textContent: task.description },
+  });
+
+  return createElement({
+    tags: "li",
+    option: { dataset: { id: task.id } },
+    children: [checkBox, description],
+  });
+}
+
+function rightPanel() {
+  const rightPanelContainer = document.querySelector(
+    `.${PANEL_CONTAINER.right}`,
+  );
+
+  function renderTodo(todo) {
+    const checkBox = createElement({
+      tags: "input",
+      option: {
+        type: "checkbox",
+        id: `td-${todo.id}`,
+        className: "todo-checkbox",
+        boolean: { checked: todo.isFinished },
+      },
+    });
+
+    const dueDate = createElement({
+      tags: "span",
+      option: {
+        className: "todo-dueDate",
+        textContent: format(todo.dueDate, "dd-MM-yyyy"),
+      },
+    });
+
+    const title = createElement({
+      tags: "h1",
+      option: { className: "todo-title", textContent: todo.title },
+    });
+
+    const description = createElement({
+      tags: "p",
+      option: { className: "todo-description", textContent: todo.description },
+    });
+
+    const taskList = createElement({
+      tags: "ul",
+      option: { className: "taskList" },
+      children: todo.taskList.map(createTask),
+    });
+
+    const todoContainer = createElement({
+      tags: "div",
+      option: { className: "todo-container", dataset: { id: todo.id } },
+      children: [checkBox, dueDate, title, description, taskList],
+    });
+
+    refresh();
+    rightPanelContainer.append(todoContainer);
+  }
+
+  function refresh() {
+    rightPanelContainer.textContent = "";
+  }
+  return { renderTodo, refresh };
+}
+
+export { leftPanel, mainPanel, rightPanel };
