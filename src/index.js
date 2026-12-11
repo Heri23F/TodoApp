@@ -3,8 +3,16 @@ import { Storage } from "./todos.js";
 import test from "./test.json";
 import { leftPanel, mainPanel, rightPanel } from "./ui.js";
 
-function main() {
+const defaultProject = test;
+
+function init() {
   Storage.loadFromLocalStorage();
+  console.log(Storage.projectList.length)
+  if (Storage.projectList.length <= 0) Storage.loadFromArray(defaultProject);
+}
+
+function main() {
+  init();
 
   const state = {
     currentProject: null,
@@ -18,12 +26,13 @@ function main() {
         groupName === "today" || groupName === "upcoming"
           ? Storage.groupTodoBy(groupName)
           : Storage.findProjectById("inbox");
-
+      if (!state.currentProject) return;
       mainDisplay.renderProject(state.currentProject);
     },
     onSelectProject: (id) => {
       if (state.currentProject?.id !== id) rightBar.refresh();
       state.currentProject = Storage.findProjectById(id);
+      if (!state.currentProject) return;
       mainDisplay.renderProject(state.currentProject);
     },
   });
@@ -43,6 +52,8 @@ function main() {
 
   sideBar.rendePanel();
   sideBar.renderList(Storage.projectList);
+
+  Storage.saveToLocalStorage();
 }
 
 main();

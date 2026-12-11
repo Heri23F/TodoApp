@@ -26,11 +26,20 @@ class Project {
 }
 
 class Todo {
-  constructor({ id, title, description, dueDate, taskList, isFinished }) {
+  constructor({
+    id,
+    title,
+    description,
+    dueDate,
+    taskList,
+    priority,
+    isFinished,
+  }) {
     this.id = id ?? nanoid();
     this.title = title;
     this.description = description ?? null;
     this.dueDate = dueDate ? new Date(dueDate) : addDays(new Date(), 1);
+    this.priority = priority ?? "none";
     this.taskList = [];
     this.isFinished = isFinished ?? false;
     if (taskList) this.addTask(...taskList);

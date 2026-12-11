@@ -184,6 +184,8 @@ function createTodoListItem({ title, id, isFinished }) {
 
 function mainPanel({ onClickCheckBox, onClickLabel }) {
   function renderProject(project) {
+    if (!project) return;
+
     const name = createElement({
       tags: "h2",
       option: { className: "project-name", textContent: project.name },
@@ -225,6 +227,12 @@ function mainPanel({ onClickCheckBox, onClickLabel }) {
 }
 
 // right panel
+const priorityOptionList = [
+  { textContent: "None", value: "none" },
+  { textContent: "Low", value: "low" },
+  { textContent: "Normal", value: "normal" },
+  { textContent: "High", value: "high" },
+];
 
 function createTask(task) {
   const taskId = `tsk-${task.id}`;
@@ -246,6 +254,24 @@ function createTask(task) {
     tags: "li",
     option: { dataset: { id: task.id } },
     children: [checkBox, description],
+  });
+}
+
+function createDropdown({ name, id, optionList = [], selectedOption }) {
+  return createElement({
+    tags: "select",
+    option: { id, name },
+    children: optionList.map((option) => {
+      const isSelectedOption = option.value === selectedOption;
+      return createElement({
+        tags: "option",
+        option: {
+          value: option.value,
+          textContent: option.textContent,
+          boolean: { selected: isSelectedOption },
+        },
+      });
+    }),
   });
 }
 
@@ -273,6 +299,13 @@ function rightPanel() {
       },
     });
 
+    const priority = createDropdown({
+      name: "select-priorty",
+      id: "priority",
+      optionList: priorityOptionList,
+      selectedOption: todo.priority ?? "none",
+    });
+
     const title = createElement({
       tags: "h1",
       option: { className: "todo-title", textContent: todo.title },
@@ -292,7 +325,7 @@ function rightPanel() {
     const todoContainer = createElement({
       tags: "div",
       option: { className: "todo-container", dataset: { id: todo.id } },
-      children: [checkBox, dueDate, title, description, taskList],
+      children: [checkBox, dueDate, priority, title, description, taskList],
     });
 
     refresh();
