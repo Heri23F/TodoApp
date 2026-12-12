@@ -234,12 +234,39 @@ const priorityOptionList = [
   { textContent: "High", value: "high" },
 ];
 
+const todoButtonsOption = [
+  {
+    type: "button",
+    textContent: "Edit",
+    className: "edit-button",
+  },
+  {
+    type: "button",
+    textContent: "Delete",
+    className: "delete-button",
+  },
+];
+
+const editInterfaceButtonsOption = [
+  {
+    type: "submit",
+    textContent: "Save",
+    className: "save-button",
+  },
+  {
+    type: "submit",
+    textContent: "Cancel",
+    dataset: "cancel",
+  },
+];
+
 function createTask(task) {
   const taskId = `tsk-${task.id}`;
   const checkBox = createElement({
     tags: "input",
     option: {
       type: "checkbox",
+      className: "todo-task-checkbox",
       id: taskId,
       boolean: { checked: task.isFinished },
     },
@@ -275,61 +302,114 @@ function createDropdown({ name, id, optionList = [], selectedOption }) {
   });
 }
 
-function rightPanel() {
+function createTodo(todo) {
+  const checkBox = createElement({
+    tags: "input",
+    option: {
+      type: "checkbox",
+      id: `td-${todo.id}`,
+      className: "todo-checkbox",
+      boolean: { checked: todo.isFinished },
+    },
+  });
+
+  const dueDate = createElement({
+    tags: "span",
+    option: {
+      className: "todo-dueDate",
+      textContent: format(todo.dueDate, "dd-MM-yyyy"),
+    },
+  });
+
+  const priority = createDropdown({
+    name: "select-priorty",
+    id: "priority",
+    optionList: priorityOptionList,
+    selectedOption: todo.priority ?? "none",
+  });
+
+  const title = createElement({
+    tags: "h1",
+    option: { className: "todo-title", textContent: todo.title },
+  });
+
+  const description = createElement({
+    tags: "p",
+    option: { className: "todo-description", textContent: todo.description },
+  });
+
+  const taskList = createElement({
+    tags: "ul",
+    option: { className: "taskList" },
+    children: todo.taskList.map(createTask),
+  });
+
+  const todoButtons = createButtonSet(todoButtonsOption);
+
+  return createElement({
+    tags: "div",
+    option: { className: "todo-container", dataset: { id: todo.id } },
+    children: [
+      checkBox,
+      dueDate,
+      priority,
+      title,
+      description,
+      taskList,
+      todoButtons,
+    ],
+  });
+}
+
+function createButtonSet(buttons = []) {
+  return createElement({
+    tags: "div",
+    option: { className: "button-container" },
+    children: buttons.map((button) =>
+      createElement({ tags: "button", option: button }),
+    ),
+  });
+}
+
+function rightPanel({
+  onClickEdit,
+  onClickDelete,
+  onClickCheckBox,
+  onClickTaskCheckBox,
+  onClickSave,
+  onClickCancel,
+}) {
   const rightPanelContainer = document.querySelector(
     `.${PANEL_CONTAINER.right}`,
   );
 
+  rightPanelContainer.addEventListener("click", (event) => {
+    // handler for edit button;
+    if (event.target.closest(".edit-button")) return onClickEdit();
+
+    // handler for delete button;
+    if (event.target.closest(".delete-button")) return onClickDelete();
+
+    // handler for CheckBox
+    if (event.target.closest(".todo-checkbox")) return onClickCheckBox();
+
+    // handler for task checkbox
+    if(event.target.closest(".todo-task-checkbox")) {
+      const id = event.target.closest("li").dataset.id;
+      onClickTaskCheckBox(id)
+      return;
+    }
+
+    // handler for save cancel button
+    if (event.target.closest(".cancel-button")) return onClickCancel();
+  });
+
+
   function renderTodo(todo) {
-    const checkBox = createElement({
-      tags: "input",
-      option: {
-        type: "checkbox",
-        id: `td-${todo.id}`,
-        className: "todo-checkbox",
-        boolean: { checked: todo.isFinished },
-      },
-    });
-
-    const dueDate = createElement({
-      tags: "span",
-      option: {
-        className: "todo-dueDate",
-        textContent: format(todo.dueDate, "dd-MM-yyyy"),
-      },
-    });
-
-    const priority = createDropdown({
-      name: "select-priorty",
-      id: "priority",
-      optionList: priorityOptionList,
-      selectedOption: todo.priority ?? "none",
-    });
-
-    const title = createElement({
-      tags: "h1",
-      option: { className: "todo-title", textContent: todo.title },
-    });
-
-    const description = createElement({
-      tags: "p",
-      option: { className: "todo-description", textContent: todo.description },
-    });
-
-    const taskList = createElement({
-      tags: "ul",
-      option: { className: "taskList" },
-      children: todo.taskList.map(createTask),
-    });
-
-    const todoContainer = createElement({
-      tags: "div",
-      option: { className: "todo-container", dataset: { id: todo.id } },
-      children: [checkBox, dueDate, priority, title, description, taskList],
-    });
+    const todoNode = createTodo(todo);
 
     refresh();
-    rightPanelContainer.append(todoContainer);
+    rightPanelContainer.append(todoNode);
   }
 
   function refresh() {

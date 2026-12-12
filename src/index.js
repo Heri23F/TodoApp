@@ -7,7 +7,7 @@ const defaultProject = test;
 
 function init() {
   Storage.loadFromLocalStorage();
-  console.log(Storage.projectList.length)
+  console.log(Storage.projectList.length);
   if (Storage.projectList.length <= 0) Storage.loadFromArray(defaultProject);
 }
 
@@ -43,12 +43,46 @@ function main() {
       Storage.saveToLocalStorage();
     },
     onClickLabel: (id) => {
-      const project = state.currentProject.findTodoById(id);
-      rightBar.renderTodo(project);
+      state.currentTodo = state.currentProject.findTodoById(id);
+      rightBar.renderTodo(state.currentTodo);
     },
   });
 
-  const rightBar = rightPanel();
+  const rightBar = rightPanel({
+    onClickCheckBox: () => {
+      state.currentTodo.changeStatus();
+      Storage.saveToLocalStorage();
+    },
+    onClickTaskCheckBox: (taskId) => {
+      state.currentTodo.findTaskById(taskId).changeStatus();
+      Storage.saveToLocalStorage();
+    },
+    onClickEdit: () => {
+      return;
+    },
+    onClickDelete: () => {
+      // Initialize current projet and todo id
+      const currentProject = state.currentProject;
+      const currentTodoId = state.currentTodo.id;
+
+      // check if and handle if current project is smart view
+      if (currentProject.id === "upcoming" || currentProject.id === "today") {
+        Storage.findProjectByToId(currentTodoId)?.removeTodoById(currentTodoId);
+      }
+
+      // remove the project from current project(reference of the original project), update current todo and save to local storage
+      currentProject.removeTodoById(currentTodoId);
+      state.currentTodo = null;
+      Storage.saveToLocalStorage();
+
+      // update main display and refresh right bar
+      mainDisplay.renderProject(currentProject);
+      rightBar.refresh();
+    },
+    onClickCancel: () => {
+      rightBar.renderTodo(currentTodo);
+    },
+  });
 
   sideBar.rendePanel();
   sideBar.renderList(Storage.projectList);
