@@ -7,7 +7,7 @@
         "id": "todo-001",
         "title": "Buy groceries",
         "description": "Milk, eggs, coffee beans, and fruit",
-        "dueDate": "2026-12-09T10:00:00.000Z",
+        "dueDate": "2026-12-14T10:00:00.000Z",
         "isFinished": false,
         "taskList": []
       },
@@ -15,7 +15,7 @@
         "id": "todo-002",
         "title": "Reply to client email",
         "description": null,
-        "dueDate": "2026-12-12T09:00:00.000Z",
+        "dueDate": "2026-12-13T12:00:00.000Z",
         "isFinished": false,
         "taskList": []
       }
@@ -29,7 +29,7 @@
         "id": "todo-101",
         "title": "Design Landing Page",
         "description": "Create wireframes and mockups for the homepage",
-        "dueDate": "2026-12-09T14:00:00.000Z",
+        "dueDate": "2026-12-18T14:00:00.000Z",
         "isFinished": false,
         "taskList": [
           {

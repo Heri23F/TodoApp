@@ -1,5 +1,5 @@
 import { nanoid } from "nanoid";
-import { addDays, isToday, isThisWeek } from "date-fns";
+import { isToday, isThisWeek, isTomorrow, formatISO, parseISO } from "date-fns";
 
 class Project {
   constructor({ id, name, todoList }) {
@@ -38,7 +38,7 @@ class Todo {
     this.id = id ?? nanoid();
     this.title = title;
     this.description = description ?? null;
-    this.dueDate = dueDate ? new Date(dueDate) : addDays(new Date(), 1);
+    this.dueDate = dueDate ? parseISO(dueDate) : null;
     this.priority = priority ?? "none";
     this.taskList = [];
     this.isFinished = isFinished ?? false;
@@ -52,8 +52,11 @@ class Todo {
     });
   }
 
-  editDescription(newDescription) {
-    this.description = newDescription;
+  editcontent({ title, description, dueDate, priority }) {
+    this.title = title ?? this.title;
+    this.description = description ?? this.description;
+    this.dueDate = parseISO(dueDate) ?? this.dueDate;
+    this.priority = priority ?? this.priority;
   }
 
   changeStatus() {
@@ -100,7 +103,7 @@ class Storage {
     return this.projectList.find((project) => project.id === id);
   }
 
-  static findProjectByToId(id) {
+  static findProjectByTodoId(id) {
     return this.projectList.find((project) =>
       project.todoList.some((todo) => todo.id === id),
     );
@@ -110,26 +113,28 @@ class Storage {
     this.projectList = this.projectList.filter((project) => project.id !== id);
   }
 
-  static groupTodoBy(groupName) {
+  static groupUpcomingTodo() {
     const allTodo = this.projectList.flatMap((project) => project.todoList);
 
-    if (groupName === "today") {
-      return new Project({
-        id: "today",
-        name: "Today",
-        todoList: allTodo.filter((todo) => isToday(todo.dueDate)),
-      });
-    }
+    const today = new Project({
+      id: "today",
+      name: "Today",
+      todoList: allTodo.filter((todo) => isToday(todo.dueDate)),
+    });
 
-    if (groupName === "upcoming") {
-      return new Project({
-        id: "upcoming",
-        name: "Upcoming",
-        todoList: allTodo.filter((todo) => isThisWeek(todo.dueDate)),
-      });
-    }
+    const tomorrow = new Project({
+      id: "tomorrow",
+      name: "Tomorrow",
+      todoList: allTodo.filter((todo) => isTomorrow(todo.dueDate)),
+    });
 
-    return new Project({ name: groupName, todoList: [] });
+    const thisWeek = new Project({
+      id: "thisWeek",
+      name: "This Week",
+      todoList: allTodo.filter((todo) => isThisWeek(todo)),
+    });
+
+    return [today, tomorrow, thisWeek];
   }
 
   static loadFromJSON(json) {
@@ -157,4 +162,4 @@ class Storage {
   }
 }
 
-export { Storage, Todo };
+export { Storage, Project, Todo, Task };
