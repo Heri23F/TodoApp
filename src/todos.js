@@ -114,27 +114,33 @@ class Storage {
   }
 
   static groupUpcomingTodo() {
-    const allTodo = this.projectList.flatMap((project) => project.todoList);
-
     const today = new Project({
       id: "today",
       name: "Today",
-      todoList: allTodo.filter((todo) => isToday(todo.dueDate)),
+      todoList: this.getAllTodo().filter((todo) => isToday(todo.dueDate)),
     });
 
     const tomorrow = new Project({
       id: "tomorrow",
       name: "Tomorrow",
-      todoList: allTodo.filter((todo) => isTomorrow(todo.dueDate)),
+      todoList: this.getAllTodo().filter((todo) => isTomorrow(todo.dueDate)),
     });
 
     const thisWeek = new Project({
       id: "thisWeek",
       name: "This Week",
-      todoList: allTodo.filter((todo) => isThisWeek(todo)),
+      todoList: this.getAllTodo().filter((todo) => isThisWeek(todo.dueDate)),
     });
 
     return [today, tomorrow, thisWeek];
+  }
+
+  static getAllTodo() {
+    return this.projectList.flatMap((project) => project.todoList);
+  }
+
+  static getDataList() {
+    return this.getAllTodo().map((todo) => todo.title);
   }
 
   static loadFromJSON(json) {

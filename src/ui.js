@@ -78,9 +78,44 @@ function createTitledList(list, title, className) {
 }
 
 export function leftPanelFn(handler) {
-  const { onClickGroup, onClickProject } = handler;
+  // hanlder for left panel
+  const { onClickGroup, onClickProject, onSubmitSearch } = handler;
+
   const leftPanel = document.querySelector(".left-panel");
 
+  const menuText = createElement({
+    tags: "span",
+    option: { className: "menu-text", textContent: "Menu" },
+  });
+
+  const searchButton = createElement({
+    tags: "button",
+    option: {
+      type: "submit",
+      className: "search-button",
+      textContent: "Search",
+    },
+  });
+
+  const searchInput = createElement({
+    tags: "input",
+    option: {
+      type: "search",
+      className: "search-input",
+      name: "searchinput",
+      placeholder: "Search...",
+    },
+  });
+
+  const searchForm = createElement({
+    tags: "form",
+    option: { className: "search-container" },
+    children: [searchButton, searchInput],
+  });
+
+  leftPanel.append(menuText, searchForm);
+
+  // attach handler to event listener
   leftPanel.addEventListener("click", (event) => {
     const button = event.target.closest("button");
     if (!button) return;
@@ -92,6 +127,16 @@ export function leftPanelFn(handler) {
     if (event.target.closest(".project-list-container")) {
       return onClickProject(button.dataset.id);
     }
+  });
+
+  leftPanel.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.target.closest(".search-container");
+    if (!form) return;
+
+    const searchValue = new FormData(event.target).get("searchinput");
+    onSubmitSearch(searchValue);
+    form.reset();
   });
 
   function render({ groupedList, projectList }) {
@@ -107,9 +152,29 @@ export function leftPanelFn(handler) {
       "project-list-container",
     );
 
-    leftPanel.textContent = "";
+    // remove current grouped list and project if found
+    document.querySelector(".grouped-list-container")?.remove();
+    document.querySelector(".project-list-container")?.remove();
+
     leftPanel.append(groupedListNode, projectListNode);
   }
 
-  return { render };
+  function updateSearchDataList(dataList, dataListId) {
+    const datalist = createElement({
+      tags: "datalist",
+      option: { id: dataListId },
+      children: dataList.map((value) =>
+        createElement({
+          tags: "option",
+          option: { value },
+        }),
+      ),
+    });
+
+    document.getElementById(dataListId)?.remove();
+    searchForm.append(datalist);
+    searchInput.setAttribute("list", dataListId);
+  }
+
+  return { render, updateSearchDataList };
 }

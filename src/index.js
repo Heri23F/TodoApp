@@ -30,10 +30,21 @@ function main() {
       current.project = Storage.findProjectById(id);
       console.log(current.project);
     },
+    onSubmitSearch: (searchInput) => {
+      const cleanSearchInput = searchInput.trim().toLowerCase();
+      const matchingTodo = Storage.getAllTodo().filter((todo) =>
+        todo.title.toLowerCase().includes(cleanSearchInput),
+      );
+
+      console.log(matchingTodo);
+    },
   };
 
   const leftPanel = leftPanelFn(leftPanelHandeler);
+  const dataList = Storage.getDataList();
+
   leftPanel.render(current);
+  leftPanel.updateSearchDataList(dataList, "all-todo");
 }
 
 main();
