@@ -31,12 +31,8 @@ function main() {
       console.log(current.project);
     },
     onSubmitSearch: (searchInput) => {
-      const cleanSearchInput = searchInput.trim().toLowerCase();
-      const matchingTodo = Storage.getAllTodo().filter((todo) =>
-        todo.title.toLowerCase().includes(cleanSearchInput),
-      );
-
-      console.log(matchingTodo);
+      current.project = Storage.searchQuery(searchInput);
+      console.log(current.project);
     },
   };
 

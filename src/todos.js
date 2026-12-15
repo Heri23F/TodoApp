@@ -132,6 +132,10 @@ class Storage {
       todoList: this.getAllTodo().filter((todo) => isThisWeek(todo.dueDate)),
     });
 
+    today.isTempProject = true;
+    tomorrow.isTempProject = true;
+    thisWeek.isTempProject = true;
+
     return [today, tomorrow, thisWeek];
   }
 
@@ -141,6 +145,22 @@ class Storage {
 
   static getDataList() {
     return this.getAllTodo().map((todo) => todo.title);
+  }
+
+  static searchQuery(query) {
+    const result = this.getAllTodo().filter((todo) => {
+      const cleanQuery = query.trim().toLowerCase();
+      return todo.title.toLowerCase().includes(cleanQuery);
+    });
+
+    const searchResult = new Project({
+      id: "searchResult",
+      name: "result",
+      todoList: result,
+    });
+
+    searchResult.isTempProject = true;
+    return searchResult;
   }
 
   static loadFromJSON(json) {
