@@ -77,10 +77,7 @@ function createTitledList(list, title, className) {
   });
 }
 
-export function leftPanelFn(handler) {
-  // hanlder for left panel
-  const { onClickGroup, onClickProject, onSubmitSearch } = handler;
-
+export function leftPanelFn({ onClickGroup, onClickProject, onSubmitSearch }) {
   const leftPanel = document.querySelector(".left-panel");
 
   const menuText = createElement({
@@ -177,4 +174,61 @@ export function leftPanelFn(handler) {
   }
 
   return { render, updateSearchDataList };
+}
+
+// main panel
+function createAddProjectForm() {
+  const inputProjectTitle = createElement({
+    tags: "input",
+    option: { type: "text", className: "input-project-title", name: "title" },
+  });
+
+  const selectDueDate = createElement({
+    tags: "input",
+    option: { type: "date", className: "select-due-date", name: "dueDate" },
+  });
+
+  const selectPriority = createElement({
+    tags: "select",
+    option: { id: "priority", name: "priority" },
+    children: [
+      {
+        tags: "option",
+        option: {
+          textContent: "None",
+          value: "none",
+          boolean: { selected: true },
+        },
+      },
+      { tags: "option", option: { textContent: "Low", value: "low" } },
+      { tags: "option", option: { textContent: "Normal", value: "Normal" } },
+      { tags: "option", option: { textContent: "High", value: "high" } },
+    ],
+  });
+
+  return createElement({
+    tags: "form",
+    option: { className: "add-project-form" },
+    children: [inputProjectTitle, selectDueDate, selectPriority],
+  });
+}
+
+export function mainPanelFn({ onSubmitForm }) {
+  const mainPanel = document.querySelector(".main-panel");
+  const addProjectForm = createAddProjectForm();
+
+  mainPanel.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const form = event.target.closest(".add-project-form");
+    if (!form) return;
+
+    const formData = new FormData(event.target);
+    onSubmitForm(formData);
+  });
+
+  function render() {
+    mainPanel.append(addProjectForm);
+  }
+
+  return { render };
 }
