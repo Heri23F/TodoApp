@@ -226,9 +226,55 @@ export function mainPanelFn({ onSubmitForm }) {
     onSubmitForm(formData);
   });
 
-  function render() {
-    mainPanel.append(addProjectForm);
+  function renderProject(project) {
+    const currentProjectNode = mainPanel.querySelector(".project-container");
+    const newProjectNode = createProjectNode(project);
+
+    currentProjectNode?.remove();
+    mainPanel.append(addProjectForm, newProjectNode);
   }
 
-  return { render };
+  return { renderProject };
+}
+
+function createProjectNode(project) {
+  const name = createElement({
+    tags: "span",
+    option: { className: "project-name", textContent: project.name },
+  });
+
+  const todoList = createElement({
+    tags: "ul",
+    option: { className: "todo-list" },
+    children: project.todoList.map(createTodoListItem),
+  });
+
+  return createElement({
+    tags: "div",
+    option: { className: "project-container" },
+    children: [name, todoList],
+  });
+}
+
+function createTodoListItem(item) {
+  const checkBox = createElement({
+    tags: "input",
+    option: { type: "checkbox" },
+  });
+
+  const label = createElement({
+    tags: "label",
+    option: { textContent: item.title },
+  });
+
+  const dueDate = createElement({
+    tags: "span",
+    option: { textContent: item.dueDate ?? "" },
+  });
+
+  return createElement({
+    tags: "li",
+    option: { className: "todo-list-item", dataset: { id: item.id } },
+    children: [checkBox, label, dueDate],
+  });
 }

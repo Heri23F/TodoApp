@@ -24,12 +24,15 @@ function main() {
   const leftPanelHandeler = {
     onClickGroup: (id) => {
       current.project = current.groupedList.find((group) => group.id === id);
+      mainPanel.renderProject(current.project);
     },
     onClickProject: (id) => {
       current.project = Storage.findProjectById(id);
+      mainPanel.renderProject(current.project);
     },
     onSubmitSearch: (searchInput) => {
       current.project = Storage.searchQuery(searchInput);
+      mainPanel.renderProject(current.project);
     },
   };
 
@@ -45,7 +48,6 @@ function main() {
   leftPanel.updateSearchDataList(dataList, "all-todo");
 
   const mainPanel = mainPanelFn(mainPanelHandler);
-  mainPanel.render();
 }
 
 main();
