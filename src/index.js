@@ -38,7 +38,15 @@ function main() {
 
   const mainPanelHandler = {
     onSubmitForm: (formData) => {
-      const formDataObjet = Object.fromEntries(formData.entries());
+      const formDataObject = Object.fromEntries(formData.entries());
+      console.log(formDataObject);
+    },
+    onClickLabel: (id) => {
+      current.todo = current.project.findTodoById(id);
+    },
+    onClickCheckBox: (id) => {
+      current.project.findTodoById(id).changeStatus();
+      Storage.saveToLocalStorage();
     },
   };
 

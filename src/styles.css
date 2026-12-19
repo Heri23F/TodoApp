@@ -1,0 +1,16 @@
+.container {
+  display: grid;
+  grid-template-columns: 300px 1fr 300px;
+}
+
+.left-panel {
+  grid-column: 1;
+}
+
+.main-panel {
+  grid-column: 2 / 3;
+}
+
+.right-panel {
+  grid-column: 3 / 4;
+}

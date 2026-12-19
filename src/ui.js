@@ -213,9 +213,8 @@ function createAddProjectForm() {
   });
 }
 
-export function mainPanelFn({ onSubmitForm }) {
+export function mainPanelFn({ onSubmitForm, onClickCheckBox, onClickLabel }) {
   const mainPanel = document.querySelector(".main-panel");
-  const addProjectForm = createAddProjectForm();
 
   mainPanel.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -226,12 +225,25 @@ export function mainPanelFn({ onSubmitForm }) {
     onSubmitForm(formData);
   });
 
+  mainPanel.addEventListener("click", (event) => {
+    const label = event.target.closest(".todo-list-item label");
+    const checkBox = event.target.closest(
+      '.todo-list-item input[type="checkbox"]',
+    );
+
+    if (!label && !checkBox) return;
+    const id = event.target.closest(".todo-list-item").dataset.id;
+
+    if (label) return onClickLabel(id);
+    if (checkBox) return onClickCheckBox(id);
+  });
+
   function renderProject(project) {
     const currentProjectNode = mainPanel.querySelector(".project-container");
     const newProjectNode = createProjectNode(project);
 
     currentProjectNode?.remove();
-    mainPanel.append(addProjectForm, newProjectNode);
+    mainPanel.append(newProjectNode);
   }
 
   return { renderProject };
@@ -243,6 +255,8 @@ function createProjectNode(project) {
     option: { className: "project-name", textContent: project.name },
   });
 
+  const addProjectForm = createAddProjectForm();
+
   const todoList = createElement({
     tags: "ul",
     option: { className: "todo-list" },
@@ -252,14 +266,14 @@ function createProjectNode(project) {
   return createElement({
     tags: "div",
     option: { className: "project-container" },
-    children: [name, todoList],
+    children: [name, addProjectForm, todoList],
   });
 }
 
 function createTodoListItem(item) {
   const checkBox = createElement({
     tags: "input",
-    option: { type: "checkbox" },
+    option: { type: "checkbox", boolean: { checked: item.isFinished } },
   });
 
   const label = createElement({
@@ -269,7 +283,7 @@ function createTodoListItem(item) {
 
   const dueDate = createElement({
     tags: "span",
-    option: { textContent: item.dueDate ?? "" },
+    option: { textContent: format(item.dueDate, "dd-MM-yyyy") ?? "" },
   });
 
   return createElement({
