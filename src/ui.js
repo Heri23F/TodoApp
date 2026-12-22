@@ -177,7 +177,7 @@ export function leftPanelFn({ onClickGroup, onClickProject, onSubmitSearch }) {
 }
 
 // main panel
-function createAddProjectForm() {
+function createAddTodoForm(projectList, currentProject) {
   const inputProjectTitle = createElement({
     tags: "input",
     option: { type: "text", className: "input-project-title", name: "title" },
@@ -206,10 +206,30 @@ function createAddProjectForm() {
     ],
   });
 
+  const selectProject = createElement({
+    tags: "select",
+    option: { id: "select-project", name: "projectId" },
+    children: projectList.map((project, index) => {
+      let isSelected;
+      if (currentProject.isTempProject && index === 0) isSelected = true;
+      if (!currentProject.isTempProject && currentProject.name === project.name)
+        isSelected = true;
+
+      return createElement({
+        tags: "option",
+        option: {
+          textContent: project.name,
+          value: project.id,
+          boolean: { selected: isSelected ?? false },
+        },
+      });
+    }),
+  });
+
   return createElement({
     tags: "form",
     option: { className: "add-project-form" },
-    children: [inputProjectTitle, selectDueDate, selectPriority],
+    children: [inputProjectTitle, selectDueDate, selectProject, selectPriority],
   });
 }
 
@@ -223,6 +243,7 @@ export function mainPanelFn({ onSubmitForm, onClickCheckBox, onClickLabel }) {
 
     const formData = new FormData(event.target);
     onSubmitForm(formData);
+    form.reset();
   });
 
   mainPanel.addEventListener("click", (event) => {
@@ -246,7 +267,14 @@ export function mainPanelFn({ onSubmitForm, onClickCheckBox, onClickLabel }) {
     mainPanel.append(newProjectNode);
   }
 
-  return { renderProject };
+  function renderAddTodoForm(projectList, currentProject) {
+    const projectContainer = document.querySelector(".project-container");
+    const addTodoForm = createAddTodoForm(projectList, currentProject);
+
+    projectContainer.insertBefore(addTodoForm, projectContainer.children[1]);
+  }
+
+  return { renderProject, renderAddTodoForm };
 }
 
 function createProjectNode(project) {
@@ -254,8 +282,6 @@ function createProjectNode(project) {
     tags: "span",
     option: { className: "project-name", textContent: project.name },
   });
-
-  const addProjectForm = createAddProjectForm();
 
   const todoList = createElement({
     tags: "ul",
@@ -266,7 +292,7 @@ function createProjectNode(project) {
   return createElement({
     tags: "div",
     option: { className: "project-container" },
-    children: [name, addProjectForm, todoList],
+    children: [name, todoList],
   });
 }
 
@@ -283,7 +309,9 @@ function createTodoListItem(item) {
 
   const dueDate = createElement({
     tags: "span",
-    option: { textContent: format(item.dueDate, "dd-MM-yyyy") ?? "" },
+    option: {
+      textContent: item.dueDate ? format(item.dueDate, "dd-MM-yyyy") : "",
+    },
   });
 
   return createElement({

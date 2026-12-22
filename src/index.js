@@ -25,10 +25,12 @@ function main() {
     onClickGroup: (id) => {
       current.project = current.groupedList.find((group) => group.id === id);
       mainPanel.renderProject(current.project);
+      mainPanel.renderAddTodoForm(current.projectList, current.project);
     },
     onClickProject: (id) => {
       current.project = Storage.findProjectById(id);
       mainPanel.renderProject(current.project);
+      mainPanel.renderAddTodoForm(current.projectList, current.project);
     },
     onSubmitSearch: (searchInput) => {
       current.project = Storage.searchQuery(searchInput);
@@ -39,7 +41,13 @@ function main() {
   const mainPanelHandler = {
     onSubmitForm: (formData) => {
       const formDataObject = Object.fromEntries(formData.entries());
-      console.log(formDataObject);
+
+      if (!formDataObject.title) return;
+      Storage.findProjectById(formDataObject.projectId).addTodo(formDataObject);
+
+      mainPanel.renderProject(current.project);
+      mainPanel.renderAddTodoForm(current.projectList, current.project);
+      console.log(Storage.findProjectById(formDataObject.projectId));
     },
     onClickLabel: (id) => {
       current.todo = current.project.findTodoById(id);
