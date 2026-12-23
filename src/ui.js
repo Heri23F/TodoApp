@@ -233,7 +233,11 @@ function createAddTodoForm(projectList, currentProject) {
   });
 }
 
-export function mainPanelFn({ onSubmitForm, onClickCheckBox, onClickLabel }) {
+export function mainPanelFn({
+  onSubmitForm,
+  onClickCheckBox,
+  onClickLabelandButton,
+}) {
   const mainPanel = document.querySelector(".main-panel");
 
   mainPanel.addEventListener("submit", (event) => {
@@ -248,14 +252,15 @@ export function mainPanelFn({ onSubmitForm, onClickCheckBox, onClickLabel }) {
 
   mainPanel.addEventListener("click", (event) => {
     const label = event.target.closest(".todo-list-item label");
+    const arrowButton = event.target.closest(".arrow-button");
     const checkBox = event.target.closest(
       '.todo-list-item input[type="checkbox"]',
     );
 
-    if (!label && !checkBox) return;
+    if (!label && !arrowButton && !checkBox) return;
     const id = event.target.closest(".todo-list-item").dataset.id;
 
-    if (label) return onClickLabel(id);
+    if (label || arrowButton) return onClickLabelandButton(id);
     if (checkBox) return onClickCheckBox(id);
   });
 
@@ -314,9 +319,90 @@ function createTodoListItem(item) {
     },
   });
 
+  const arrowButton = createElement({
+    tags: "button",
+    option: { type: "button", className: "arrow-button", textContent: ">" },
+  });
+
   return createElement({
     tags: "li",
     option: { className: "todo-list-item", dataset: { id: item.id } },
-    children: [checkBox, label, dueDate],
+    children: [checkBox, label, dueDate, arrowButton],
   });
+}
+
+// right panel
+
+function createTodoNode(todo) {
+  const title = createElement({
+    tags: "input",
+    option: {
+      type: "text",
+      className: "rightpanel-title",
+      name: "title",
+      value: todo.title,
+    },
+  });
+
+  const description = createElement({
+    tags: "textarea",
+    option: {
+      className: "rightpanel-description",
+      name: "description",
+      value: todo.description ?? "",
+      placeholder: "Description",
+    },
+  });
+
+  const dueDateLabel = createElement({
+    tags: "label",
+    option: {
+      for: "due-date",
+      className: "rightpanel-due-date-label",
+      textContent: "Due date",
+    },
+  });
+
+  const dueDateInput = createElement({
+    tags: "input",
+    option: {
+      type: "date",
+      id: "due-date",
+      className: "rightpanel-due-date",
+      name: "dueDate",
+      value: todo.dueDate ? format(todo.dueDate, "yyyy-MM-dd") : "",
+    },
+  });
+
+  const dueDate = createElement({
+    tags: "div",
+    option: { className: "rightpanel-due-date" },
+    children: [dueDateLabel, dueDateInput],
+  });
+
+  return createElement({
+    tags: "div",
+    className: "rightpanel-todo",
+    children: [title, description, dueDate],
+  });
+}
+
+export function rightPanelFn(handler) {
+  const righPanel = document.querySelector(".right-panel");
+  const heading = createElement({
+    tags: "span",
+    option: { className: "right-panel-heading", textContent: "Todo" },
+  });
+
+  function renderTodo(todo) {
+    const newTodoNode = createTodoNode(todo);
+
+    righPanel.replaceChildren(heading, newTodoNode);
+  }
+
+  function reset() {
+    righPanel.textContent = "";
+  }
+
+  return { renderTodo, reset };
 }

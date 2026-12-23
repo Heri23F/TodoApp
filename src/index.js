@@ -1,7 +1,7 @@
 import "./styles.css";
 import { Project, Storage } from "./todos.js";
 import test from "./test.json";
-import { leftPanelFn, mainPanelFn } from "./ui.js";
+import { leftPanelFn, mainPanelFn, rightPanelFn } from "./ui.js";
 const defaultProject = test;
 
 function init() {
@@ -26,11 +26,13 @@ function main() {
       current.project = current.groupedList.find((group) => group.id === id);
       mainPanel.renderProject(current.project);
       mainPanel.renderAddTodoForm(current.projectList, current.project);
+      righPanel.reset();
     },
     onClickProject: (id) => {
       current.project = Storage.findProjectById(id);
       mainPanel.renderProject(current.project);
       mainPanel.renderAddTodoForm(current.projectList, current.project);
+      righPanel.reset();
     },
     onSubmitSearch: (searchInput) => {
       current.project = Storage.searchQuery(searchInput);
@@ -49,8 +51,9 @@ function main() {
       mainPanel.renderAddTodoForm(current.projectList, current.project);
       console.log(Storage.findProjectById(formDataObject.projectId));
     },
-    onClickLabel: (id) => {
+    onClickLabelandButton: (id) => {
       current.todo = current.project.findTodoById(id);
+      righPanel.renderTodo(current.todo);
     },
     onClickCheckBox: (id) => {
       current.project.findTodoById(id).changeStatus();
@@ -58,12 +61,15 @@ function main() {
     },
   };
 
+  const rightPanelHandler = {};
+
   const leftPanel = leftPanelFn(leftPanelHandeler);
+  const mainPanel = mainPanelFn(mainPanelHandler);
+  const righPanel = rightPanelFn(rightPanelHandler);
   const dataList = Storage.getDataList();
+
   leftPanel.render(current);
   leftPanel.updateSearchDataList(dataList, "all-todo");
-
-  const mainPanel = mainPanelFn(mainPanelHandler);
 }
 
 main();
