@@ -6,7 +6,6 @@ const defaultProject = test;
 
 function init() {
   Storage.loadFromLocalStorage();
-  console.log(Storage.projectList.length);
   if (Storage.projectList.length <= 0) Storage.loadFromArray(defaultProject);
 }
 
@@ -28,15 +27,28 @@ function main() {
       mainPanel.renderAddTodoForm(current.projectList, current.project);
       righPanel.reset();
     },
+
     onClickProject: (id) => {
       current.project = Storage.findProjectById(id);
       mainPanel.renderProject(current.project);
       mainPanel.renderAddTodoForm(current.projectList, current.project);
       righPanel.reset();
     },
+
+    onClickAddButton: () => leftPanel.renderAddProjectForm(),
+
     onSubmitSearch: (searchInput) => {
       current.project = Storage.searchQuery(searchInput);
       mainPanel.renderProject(current.project);
+    },
+
+    onSubmitAddForm: (addInput) => {
+      if (!addInput.trim()) return;
+      const newProject = new Project({ name: addInput });
+      Storage.addProject(newProject);
+      Storage.saveToLocalStorage();
+      leftPanel.render(current);
+      leftPanel.renderAddProjectButton();
     },
   };
 
@@ -44,12 +56,11 @@ function main() {
     onSubmitForm: (formData) => {
       const formDataObject = Object.fromEntries(formData.entries());
 
-      if (!formDataObject.title) return;
+      if (!formDataObject.title.trim()) return;
       Storage.findProjectById(formDataObject.projectId).addTodo(formDataObject);
 
       mainPanel.renderProject(current.project);
       mainPanel.renderAddTodoForm(current.projectList, current.project);
-      console.log(Storage.findProjectById(formDataObject.projectId));
     },
     onClickLabelandButton: (id) => {
       current.todo = current.project.findTodoById(id);
@@ -70,6 +81,7 @@ function main() {
 
   leftPanel.render(current);
   leftPanel.updateSearchDataList(dataList, "all-todo");
+  leftPanel.renderAddProjectButton();
 }
 
 main();

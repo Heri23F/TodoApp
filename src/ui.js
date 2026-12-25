@@ -7,11 +7,12 @@ function createElement({ tags, option = {}, children = [] }) {
     id,
     className,
     textContent,
+    value,
     dataset = {},
     boolean = {},
     ...attributes
   } = option;
-
+  if (value) element.value = value;
   if (id) element.id = id;
   if (className) element.className = className;
   if (textContent !== undefined && textContent !== null) {
@@ -41,6 +42,8 @@ function createElement({ tags, option = {}, children = [] }) {
 
   return element;
 }
+
+// left panel
 
 function createButtonListItem(listItem) {
   return createElement({
@@ -77,7 +80,31 @@ function createTitledList(list, title, className) {
   });
 }
 
-export function leftPanelFn({ onClickGroup, onClickProject, onSubmitSearch }) {
+function createAddProjectForm() {
+  const input = createElement({
+    tags: "input",
+    option: { type: "text", name: "projectname", placeholder: "Project name" },
+  });
+
+  const button = createElement({
+    tags: "button",
+    option: { className: "enter-button", textContent: "enter", type: "submit" },
+  });
+
+  return createElement({
+    tags: "form",
+    option: { className: "add-project-form" },
+    children: [input, button],
+  });
+}
+
+export function leftPanelFn({
+  onClickGroup,
+  onClickProject,
+  onSubmitSearch,
+  onClickAddButton,
+  onSubmitAddForm,
+}) {
   const leftPanel = document.querySelector(".left-panel");
 
   const menuText = createElement({
@@ -107,10 +134,15 @@ export function leftPanelFn({ onClickGroup, onClickProject, onSubmitSearch }) {
   const searchForm = createElement({
     tags: "form",
     option: { className: "search-container" },
-    children: [searchButton, searchInput],
+    children: [searchInput, searchButton],
   });
 
-  leftPanel.append(menuText, searchForm);
+  const dynamicNode = createElement({
+    tags: "div",
+    option: { className: "dynamic-node" },
+  });
+
+  leftPanel.append(menuText, searchForm, dynamicNode);
 
   // attach handler to event listener
   leftPanel.addEventListener("click", (event) => {
@@ -124,16 +156,28 @@ export function leftPanelFn({ onClickGroup, onClickProject, onSubmitSearch }) {
     if (event.target.closest(".project-list-container")) {
       return onClickProject(button.dataset.id);
     }
+
+    if (event.target.closest(".add-project-button")) {
+      return onClickAddButton();
+    }
   });
 
   leftPanel.addEventListener("submit", (event) => {
     event.preventDefault();
-    const form = event.target.closest(".search-container");
-    if (!form) return;
+    const searchForm = event.target.closest(".search-container");
+    const addProjectForm = event.target.closest(".add-project-form");
+    if (searchForm) {
+      const searchValue = new FormData(event.target).get("searchinput");
+      onSubmitSearch(searchValue);
+      searchForm.reset();
+      return;
+    }
 
-    const searchValue = new FormData(event.target).get("searchinput");
-    onSubmitSearch(searchValue);
-    form.reset();
+    if (addProjectForm) {
+      const addInputValue = new FormData(event.target).get("projectname");
+      onSubmitAddForm(addInputValue);
+      return;
+    }
   });
 
   function render({ groupedList, projectList }) {
@@ -149,11 +193,40 @@ export function leftPanelFn({ onClickGroup, onClickProject, onSubmitSearch }) {
       "project-list-container",
     );
 
-    // remove current grouped list and project if found
-    document.querySelector(".grouped-list-container")?.remove();
-    document.querySelector(".project-list-container")?.remove();
+    const addProjectContainer = createElement({
+      tags: "div",
+      option: { className: "add-project-container" },
+    });
 
-    leftPanel.append(groupedListNode, projectListNode);
+    // remove current grouped list and project if found
+    // document.querySelector(".grouped-list-container")?.remove();
+    // document.querySelector(".project-list-container")?.remove();
+
+    dynamicNode.replaceChildren(
+      groupedListNode,
+      projectListNode,
+      addProjectContainer,
+    );
+  }
+  function renderAddProjectButton() {
+    const container = leftPanel.querySelector(".add-project-container");
+    const addButton = createElement({
+      tags: "button",
+      option: {
+        type: "button",
+        className: "add-project-button",
+        textContent: "+",
+      },
+    });
+
+    container.replaceChildren(addButton);
+  }
+
+  function renderAddProjectForm() {
+    const container = leftPanel.querySelector(".add-project-container");
+    const addForm = createAddProjectForm();
+
+    container.replaceChildren(addForm);
   }
 
   function updateSearchDataList(dataList, dataListId) {
@@ -173,7 +246,12 @@ export function leftPanelFn({ onClickGroup, onClickProject, onSubmitSearch }) {
     searchInput.setAttribute("list", dataListId);
   }
 
-  return { render, updateSearchDataList };
+  return {
+    render,
+    updateSearchDataList,
+    renderAddProjectButton,
+    renderAddProjectForm,
+  };
 }
 
 // main panel
@@ -334,6 +412,11 @@ function createTodoListItem(item) {
 // right panel
 
 function createTodoNode(todo) {
+  const heading = createElement({
+    tags: "span",
+    option: { className: "right-panel-heading", textContent: "Todo" },
+  });
+
   const title = createElement({
     tags: "input",
     option: {
@@ -380,24 +463,101 @@ function createTodoNode(todo) {
     children: [dueDateLabel, dueDateInput],
   });
 
-  return createElement({
+  // task list
+  const taskHeader = createElement({
+    tags: "span",
+    option: { textContent: "Sub Task" },
+  });
+
+  const taskList = createElement({
+    tags: "ul",
+    option: { className: "rightpanel-task-list" },
+    children: todo.taskList.map((task) => createTask(task)),
+  });
+
+  const taskListContainer = createElement({
     tags: "div",
-    className: "rightpanel-todo",
-    children: [title, description, dueDate],
+    option: { className: "task-list-container" },
+    children: [taskHeader, taskList],
+  });
+
+  // save and delete button
+  const deleteButton = createElement({
+    tags: "button",
+    option: {
+      type: "button",
+      className: "rightPanel-delete-button",
+      textContent: "Delete",
+    },
+  });
+
+  const saveButton = createElement({
+    tags: "button",
+    option: {
+      type: "submit",
+      className: "rightPanel-save-button",
+      textContent: "Save",
+    },
+  });
+
+  const buttonContainer = createElement({
+    tags: "div",
+    option: { className: "button-container" },
+    children: [deleteButton, saveButton],
+  });
+
+  return createElement({
+    tags: "form",
+    option: { className: "rightpanel-todo" },
+    children: [
+      heading,
+      title,
+      description,
+      dueDate,
+      taskListContainer,
+      buttonContainer,
+    ],
+  });
+}
+
+function createTask(task) {
+  const checkBox = createElement({
+    tags: "input",
+    option: {
+      type: "checkbox",
+      id: `task-${task.id}`,
+      boolean: { checked: task.isFinished },
+    },
+  });
+
+  const label = createElement({
+    tags: "label",
+    option: { for: `task-${task.id}`, textContent: task.description },
+  });
+
+  const deleteButton = createElement({
+    tags: "button",
+    option: {
+      type: "button",
+      className: "task-delete-button",
+      textContent: "Delete",
+    },
+  });
+
+  return createElement({
+    tags: "li",
+    option: { className: "todo-task", dataset: { id: task.id } },
+    children: [checkBox, label, deleteButton],
   });
 }
 
 export function rightPanelFn(handler) {
   const righPanel = document.querySelector(".right-panel");
-  const heading = createElement({
-    tags: "span",
-    option: { className: "right-panel-heading", textContent: "Todo" },
-  });
 
   function renderTodo(todo) {
     const newTodoNode = createTodoNode(todo);
 
-    righPanel.replaceChildren(heading, newTodoNode);
+    righPanel.replaceChildren(newTodoNode);
   }
 
   function reset() {
