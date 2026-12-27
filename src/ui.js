@@ -486,7 +486,7 @@ function createTodoNode(todo) {
     tags: "button",
     option: {
       type: "button",
-      className: "rightPanel-delete-button",
+      className: "rightpanel-delete-button",
       textContent: "Delete",
     },
   });
@@ -495,7 +495,7 @@ function createTodoNode(todo) {
     tags: "button",
     option: {
       type: "submit",
-      className: "rightPanel-save-button",
+      className: "rightpanel-save-button",
       textContent: "Save",
     },
   });
@@ -551,8 +551,22 @@ function createTask(task) {
   });
 }
 
-export function rightPanelFn(handler) {
+export function rightPanelFn({ onSubmitSave, onClickDelete }) {
   const righPanel = document.querySelector(".right-panel");
+
+  // Handler
+  righPanel.addEventListener("submit", (event) => {
+    const form = event.target.closest(".rightpanel-todo");
+    if (!form) return;
+
+    const formData = new FormData(event.target);
+    onSubmitSave(formData);
+  });
+
+  righPanel.addEventListener("click", (event) => {
+    const deleteButton = event.target.closest(".rightpanel-delete-button");
+    if (deleteButton) return onClickDelete();
+  });
 
   function renderTodo(todo) {
     const newTodoNode = createTodoNode(todo);

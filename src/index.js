@@ -58,6 +58,7 @@ function main() {
 
       if (!formDataObject.title.trim()) return;
       Storage.findProjectById(formDataObject.projectId).addTodo(formDataObject);
+      Storage.saveToLocalStorage();
 
       mainPanel.renderProject(current.project);
       mainPanel.renderAddTodoForm(current.projectList, current.project);
@@ -72,7 +73,29 @@ function main() {
     },
   };
 
-  const rightPanelHandler = {};
+  const rightPanelHandler = {
+    onSubmitSave: (formData) => {
+      console.log(formData);
+    },
+
+    onClickDelete: () => {
+      const todoId = current.todo.id;
+      // if project temp also remove the todo from the actual project
+      if (current.project.isTemp) {
+        Storage.findProjectByTodoId(todoId).removeTodoById(todoId);
+      }
+      // remove todo from current project and save it to local storag
+      current.project.removeTodoById(todoId);
+      Storage.saveToLocalStorage();
+
+      // update main panel to render current project and add todo form
+      mainPanel.renderProject(current.project);
+      mainPanel.renderAddTodoForm(current.projectList, current.project);
+
+      // reset right panel
+      righPanel.reset();
+    },
+  };
 
   const leftPanel = leftPanelFn(leftPanelHandeler);
   const mainPanel = mainPanelFn(mainPanelHandler);
