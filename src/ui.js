@@ -556,6 +556,7 @@ export function rightPanelFn({ onSubmitSave, onClickDelete }) {
 
   // Handler
   righPanel.addEventListener("submit", (event) => {
+    event.preventDefault();
     const form = event.target.closest(".rightpanel-todo");
     if (!form) return;
 

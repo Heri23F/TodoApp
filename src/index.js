@@ -59,6 +59,13 @@ function main() {
       if (!formDataObject.title.trim()) return;
       Storage.findProjectById(formDataObject.projectId).addTodo(formDataObject);
       Storage.saveToLocalStorage();
+      current.groupedList = Storage.groupUpcomingTodo();
+
+      if (current.project.isTempProject) {
+        current.project = current.groupedList.find(
+          (project) => project.id === current.project.id,
+        );
+      }
 
       mainPanel.renderProject(current.project);
       mainPanel.renderAddTodoForm(current.projectList, current.project);
@@ -75,18 +82,22 @@ function main() {
 
   const rightPanelHandler = {
     onSubmitSave: (formData) => {
-      console.log(formData);
+      const formDataObject = Object.fromEntries(formData);
+      current.todo.editContent(formDataObject);
+      current.groupedList = Storage.groupUpcomingTodo();
+      Storage.saveToLocalStorage();
     },
 
     onClickDelete: () => {
       const todoId = current.todo.id;
       // if project temp also remove the todo from the actual project
-      if (current.project.isTemp) {
+      if (current.project.isTempProject) {
         Storage.findProjectByTodoId(todoId).removeTodoById(todoId);
       }
-      // remove todo from current project and save it to local storag
+      // remove todo from current project and save it to local storage and update groupedList
       current.project.removeTodoById(todoId);
       Storage.saveToLocalStorage();
+      current.groupedList = Storage.groupUpcomingTodo();
 
       // update main panel to render current project and add todo form
       mainPanel.renderProject(current.project);

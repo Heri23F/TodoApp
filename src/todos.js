@@ -52,10 +52,10 @@ class Todo {
     });
   }
 
-  editcontent({ title, description, dueDate, priority }) {
+  editContent({ title, description, dueDate, priority }) {
     this.title = title ?? this.title;
     this.description = description ?? this.description;
-    this.dueDate = parseISO(dueDate) ?? this.dueDate;
+    this.dueDate = dueDate ? parseISO(dueDate) : this.dueDate;
     this.priority = priority ?? this.priority;
   }
 
