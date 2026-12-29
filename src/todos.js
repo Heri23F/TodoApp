@@ -17,6 +17,10 @@ class Project {
     this.todoList = this.todoList.filter((todo) => todo.id !== id);
   }
 
+  editName(newName) {
+    this.name = newName;
+  }
+
   addTodo(...todos) {
     todos.forEach((todo) => {
       const todoInstance = todo instanceof Todo ? todo : new Todo(todo);

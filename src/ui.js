@@ -181,6 +181,7 @@ export function leftPanelFn({
   });
 
   function render({ groupedList, projectList }) {
+    if (!groupedList && !projectList) return;
     const groupedListNode = createTitledList(
       groupedList,
       "task",
@@ -315,34 +316,53 @@ export function mainPanelFn({
   onSubmitForm,
   onClickCheckBox,
   onClickLabelandButton,
+  onClickProjectDeleteButton,
+  onClickProjectEditButton,
+  onSubmitEditName,
 }) {
   const mainPanel = document.querySelector(".main-panel");
 
   mainPanel.addEventListener("submit", (event) => {
     event.preventDefault();
-    const form = event.target.closest(".add-project-form");
-    if (!form) return;
+    const addProjectForm = event.target.closest(".add-project-form");
+    if (addProjectForm) {
+      const formData = new FormData(event.target);
+      onSubmitForm(formData);
+      addProjectForm.reset();
+      return;
+    }
 
-    const formData = new FormData(event.target);
-    onSubmitForm(formData);
-    form.reset();
+    const editProjectName = event.target.closest(".project-edit-name-form");
+    if (editProjectName) {
+      const formData = new FormData(event.target);
+      onSubmitEditName(formData);
+      return;
+    }
   });
 
   mainPanel.addEventListener("click", (event) => {
+    // Todo List
     const label = event.target.closest(".todo-list-item label");
     const arrowButton = event.target.closest(".arrow-button");
     const checkBox = event.target.closest(
       '.todo-list-item input[type="checkbox"]',
     );
 
-    if (!label && !arrowButton && !checkBox) return;
-    const id = event.target.closest(".todo-list-item").dataset.id;
+    const id = event.target.closest(".todo-list-item")?.dataset.id;
 
     if (label || arrowButton) return onClickLabelandButton(id);
     if (checkBox) return onClickCheckBox(id);
+
+    // Edit and Remove Project
+    const editButton = event.target.closest(".project-edit-button");
+    const deleteButton = event.target.closest(".project-delete-button");
+
+    if (editButton) return onClickProjectEditButton();
+    if (deleteButton) return onClickProjectDeleteButton();
   });
 
   function renderProject(project) {
+    if (!project) return;
     const currentProjectNode = mainPanel.querySelector(".project-container");
     const newProjectNode = createProjectNode(project);
 
@@ -357,7 +377,45 @@ export function mainPanelFn({
     projectContainer.insertBefore(addTodoForm, projectContainer.children[1]);
   }
 
-  return { renderProject, renderAddTodoForm };
+  function renderEditProjectName(project) {
+    const nameInput = createElement({
+      tags: "input",
+      option: { type: "text", name: "name", value: project.name },
+    });
+
+    const saveButton = createElement({
+      tags: "button",
+      option: {
+        type: "submit",
+        className: "project-save-button",
+        textContent: "save",
+      },
+    });
+
+    const deleteButton = createElement({
+      tags: "button",
+      option: {
+        type: "button",
+        className: "project-delete-button",
+        textContent: "Delete",
+      },
+    });
+
+    const editForm = createElement({
+      tags: "form",
+      option: { className: "project-edit-name-form" },
+      children: [nameInput, saveButton, deleteButton],
+    });
+
+    const topSection = mainPanel.querySelector(".project-top-section");
+    topSection.replaceWith(editForm);
+  }
+
+  function reset() {
+    mainPanel.textContent = "";
+  }
+
+  return { renderProject, renderAddTodoForm, renderEditProjectName, reset };
 }
 
 function createProjectNode(project) {
@@ -365,6 +423,34 @@ function createProjectNode(project) {
     tags: "span",
     option: { className: "project-name", textContent: project.name },
   });
+
+  const topSection = createElement({
+    tags: "div",
+    option: { className: "project-top-section" },
+    children: [name],
+  });
+
+  if (!project.isTempProject) {
+    const deleteButton = createElement({
+      tags: "button",
+      option: {
+        type: "button",
+        className: "project-delete-button",
+        textContent: "Delete",
+      },
+    });
+
+    const editButton = createElement({
+      tags: "button",
+      option: {
+        type: "button",
+        className: "project-edit-button",
+        textContent: "Edit",
+      },
+    });
+
+    topSection.append(editButton, deleteButton);
+  }
 
   const todoList = createElement({
     tags: "ul",
@@ -375,7 +461,7 @@ function createProjectNode(project) {
   return createElement({
     tags: "div",
     option: { className: "project-container" },
-    children: [name, todoList],
+    children: [topSection, todoList],
   });
 }
 
@@ -570,6 +656,7 @@ export function rightPanelFn({ onSubmitSave, onClickDelete }) {
   });
 
   function renderTodo(todo) {
+    if (!todo) return;
     const newTodoNode = createTodoNode(todo);
 
     righPanel.replaceChildren(newTodoNode);

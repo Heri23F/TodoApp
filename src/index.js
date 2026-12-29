@@ -18,20 +18,25 @@ function main() {
     project: null,
     todo: null,
     task: null,
+    reset() {
+      this.groupedList = Storage.groupUpcomingTodo();
+      this.projectList = Storage.projectList;
+      this.project = null;
+      this.todo = null;
+      this.task = null;
+    },
   };
 
   const leftPanelHandeler = {
     onClickGroup: (id) => {
       current.project = current.groupedList.find((group) => group.id === id);
-      mainPanel.renderProject(current.project);
-      mainPanel.renderAddTodoForm(current.projectList, current.project);
+      syncMainPanel();
       righPanel.reset();
     },
 
     onClickProject: (id) => {
       current.project = Storage.findProjectById(id);
-      mainPanel.renderProject(current.project);
-      mainPanel.renderAddTodoForm(current.projectList, current.project);
+      syncMainPanel();
       righPanel.reset();
     },
 
@@ -47,8 +52,7 @@ function main() {
       const newProject = new Project({ name: addInput });
       Storage.addProject(newProject);
       Storage.saveToLocalStorage();
-      leftPanel.render(current);
-      leftPanel.renderAddProjectButton();
+      syncLeftPanel();
     },
   };
 
@@ -67,8 +71,7 @@ function main() {
         );
       }
 
-      mainPanel.renderProject(current.project);
-      mainPanel.renderAddTodoForm(current.projectList, current.project);
+      syncAll();
     },
     onClickLabelandButton: (id) => {
       current.todo = current.project.findTodoById(id);
@@ -77,6 +80,22 @@ function main() {
     onClickCheckBox: (id) => {
       current.project.findTodoById(id).changeStatus();
       Storage.saveToLocalStorage();
+    },
+    onClickProjectDeleteButton: () => {
+      Storage.removeProjectById(current.project.id);
+      Storage.saveToLocalStorage();
+      current.reset();
+      mainPanel.reset();
+      righPanel.reset();
+      syncLeftPanel();
+    },
+    onClickProjectEditButton: () => {
+      mainPanel.renderEditProjectName(current.project);
+    },
+    onSubmitEditName: (formData) => {
+      const name = Object.fromEntries(formData).name;
+      current.project.editName(name);
+      syncAll();
     },
   };
 
@@ -111,11 +130,26 @@ function main() {
   const leftPanel = leftPanelFn(leftPanelHandeler);
   const mainPanel = mainPanelFn(mainPanelHandler);
   const righPanel = rightPanelFn(rightPanelHandler);
-  const dataList = Storage.getDataList();
 
-  leftPanel.render(current);
-  leftPanel.updateSearchDataList(dataList, "all-todo");
-  leftPanel.renderAddProjectButton();
+  function syncLeftPanel() {
+    const dataList = Storage.getDataList();
+    leftPanel.render(current);
+    leftPanel.updateSearchDataList(dataList, "all-todo");
+    leftPanel.renderAddProjectButton();
+  }
+
+  function syncMainPanel() {
+    mainPanel.renderProject(current.project);
+    mainPanel.renderAddTodoForm(current.projectList, current.project);
+  }
+
+  function syncAll() {
+    syncLeftPanel();
+    syncMainPanel();
+    Storage.saveToLocalStorage();
+  }
+
+  syncLeftPanel();
 }
 
 main();
