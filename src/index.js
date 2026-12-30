@@ -125,6 +125,27 @@ function main() {
       // reset right panel
       righPanel.reset();
     },
+
+    onClickAddTask: () => {
+      righPanel.togleAddTaskButton();
+    },
+
+    onSubmitAddTask: (formData) => {
+      const formDataObject = Object.fromEntries(formData);
+      if (!formDataObject.description.trim())
+        return righPanel.renderTodo(current.todo);
+
+      current.todo.addTask(formDataObject);
+      Storage.saveToLocalStorage();
+
+      righPanel.renderTodo(current.todo);
+    },
+
+    onClickDeletTask: (taskId) => {
+      current.todo.removeTaskById(taskId);
+      Storage.saveToLocalStorage();
+      righPanel.renderTodo(current.todo);
+    },
   };
 
   const leftPanel = leftPanelFn(leftPanelHandeler);
