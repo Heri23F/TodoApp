@@ -99,6 +99,7 @@ function createTask(task) {
       type: "checkbox",
       id: `task-${task.id}`,
       boolean: { checked: task.isFinished },
+      className: "task-checkbox",
     },
   });
 
@@ -158,6 +159,7 @@ export function rightPanelFn({
   onClickAddTask,
   onSubmitAddTask,
   onClickDeletTask,
+  onClickTaskCheckBox,
 }) {
   const righPanel = document.querySelector(".right-panel");
 
@@ -166,6 +168,7 @@ export function rightPanelFn({
     event.preventDefault();
     const todoForm = event.target.closest(".rightpanel-todo-form");
     const taskForm = event.target.closest(".add-task-form");
+
     if (todoForm) {
       const formData = new FormData(event.target);
       onSubmitSave(formData);
@@ -183,14 +186,21 @@ export function rightPanelFn({
     const deleteButton = event.target.closest(".rightpanel-delete-button");
     const addTaskbutton = event.target.closest(".add-task-button");
     const taskDeleteButton = event.target.closest(".task-delete-button");
+    const taskCheckBox = event.target.closest(".task-checkbox");
 
     if (deleteButton) return onClickDelete();
-    
+
     if (addTaskbutton) return onClickAddTask();
-    
+
     if (taskDeleteButton) {
       const taskId = event.target.closest(".todo-task").dataset.id;
       onClickDeletTask(taskId);
+      return;
+    }
+
+    if (taskCheckBox) {
+      const taskId = event.target.closest(".todo-task").dataset.id;
+      onClickTaskCheckBox(taskId);
       return;
     }
   });

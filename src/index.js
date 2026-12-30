@@ -146,6 +146,11 @@ function main() {
       Storage.saveToLocalStorage();
       righPanel.renderTodo(current.todo);
     },
+    
+    onClickTaskCheckBox: (taskId) => {
+      current.todo.findTaskById(taskId).changeStatus()
+      Storage.saveToLocalStorage()
+    }
   };
 
   const leftPanel = leftPanelFn(leftPanelHandeler);
