@@ -48,7 +48,7 @@ function main() {
     },
 
     onSubmitAddForm: (addInput) => {
-      if (!addInput.trim()) return;
+      if (!addInput.trim()) return syncLeftPanel();
       const newProject = new Project({ name: addInput });
       Storage.addProject(newProject);
       Storage.saveToLocalStorage();
