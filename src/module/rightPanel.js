@@ -37,6 +37,8 @@ function createTodoForm(todo) {
     },
   });
 
+  const priority = createSelectPriority(todo.priority);
+
   const dueDateInput = createElement({
     tags: "input",
     option: {
@@ -57,13 +59,33 @@ function createTodoForm(todo) {
   const todoForm = createElement({
     tags: "form",
     option: { className: "rightpanel-todo-form", id: "todo-form" },
-    children: [title, description, dueDateInput, dueDate],
+    children: [title, description, dueDateInput, priority, dueDate],
   });
 
   return createElement({
     tags: "div",
     option: { className: "todo-form-container" },
     children: [heading, todoForm],
+  });
+}
+
+function createSelectPriority(todoPriority) {
+  const priortyOption = ["None", "Low", "Normal", "High"].map((option) => {
+    const value = option.charAt(0).toLowerCase() + option.slice(1);
+    return createElement({
+      tags: "option",
+      option: {
+        value: value,
+        textContent: option,
+        boolean: { selected: todoPriority === value ? true : false },
+      },
+    });
+  });
+
+  return createElement({
+    tags: "select",
+    option: { id: "rightpanel-select-priority", name: "priority" },
+    children: priortyOption,
   });
 }
 
